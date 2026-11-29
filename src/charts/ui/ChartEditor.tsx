@@ -7,7 +7,7 @@ import { addBorder, canAddBorder, flip, mirror, resize } from '../edit';
 import { LETTERS, MAX_SIZE, MIN_SIZE, chartCode, fileBaseName, projectFileText, type ChartContent } from '../model';
 import { backCells, checkMosaic } from '../mosaic';
 import { duplicateChart, trashChart } from '../store';
-import { MAX_ZOOM, MIN_ZOOM } from '../view';
+import { MAX_ZOOM, MIN_ZOOM, fitZoom } from '../view';
 import { ChartCanvas } from './ChartCanvas';
 import { ModeSwitch, type ReadySession, type SetView } from './ChartScreen';
 import { ColorPicker, PaletteEditor } from './PaletteEditor';
@@ -52,7 +52,7 @@ export function ChartEditor({ s, view, setView }: { s: ReadySession; view: Chart
           onStroke={(cells) => update((c) => ({ ...c, cells }), { undoable: true })}
           label={`Chart, ${chart.w} by ${chart.h} squares`}
         />
-        <ZoomSlider zoom={view.zoom} onChange={(zoom) => setView({ zoom })} />
+        <ZoomSlider zoom={view.zoom} onChange={(zoom) => setView({ zoom })} chartWidth={chart.w} />
         {check && <MosaicStatus check={check} />}
         {chart.tech === 'mosaic' && chart.rev && <BackPreview chart={chart} />}
       </section>
@@ -77,12 +77,45 @@ export function ChartEditor({ s, view, setView }: { s: ReadySession; view: Chart
   );
 }
 
-export function ZoomSlider({ zoom, onChange }: { zoom: number; onChange: (z: number) => void }) {
+export function ZoomSlider({ zoom, onChange, chartWidth }: { zoom: number; onChange: (z: number) => void; chartWidth: number }) {
   return (
-    <label className="zoom">
-      <span>Zoom</span>
-      <input type="range" min={MIN_ZOOM} max={MAX_ZOOM} value={zoom} onChange={(e) => onChange(Number(e.target.value))} />
-    </label>
+    <div className="zoom">
+      <label className="zoom-label">
+        <span>Zoom</span>
+        <input type="range" min={MIN_ZOOM} max={MAX_ZOOM} value={zoom} onChange={(e) => onChange(Number(e.target.value))} />
+      </label>
+      <button
+        type="button"
+        className="btn"
+        onClick={() => {
+          const box = document.querySelector<HTMLElement>('.gridbox');
+          onChange(fitZoom(chartWidth, box?.clientWidth ?? window.innerWidth - 80));
+        }}
+      >
+        Fit width
+      </button>
+    </div>
+  );
+}
+
+/** "Row 1 is worked with the right side facing", for tapestry charts. */
+export function RightSideFirst({ chart, update }: { chart: ChartContent; update: Update }) {
+  if (chart.tech === 'mosaic') return null;
+  return (
+    <>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={chart.rsFirst}
+          onChange={(e) => update((c) => ({ ...c, rsFirst: e.target.checked }), { undoable: true })}
+        />
+        <span>Row 1 is worked with the right side facing</span>
+      </label>
+      <p className="hint">
+        The chart shows the right side, so right-side rows are read right to left and wrong-side rows left to right.
+        Changing this changes which way each row goes.
+      </p>
+    </>
   );
 }
 
@@ -236,6 +269,7 @@ function TechniqueCard({ chart, update, onMosaic }: { chart: ChartContent; updat
           ? 'Overlay mosaic: one color per row, worked from the front. The stitches follow from the picture.'
           : 'Tapestry crochet in single crochet, carrying the colors you are not using.'}
       </p>
+      <RightSideFirst chart={chart} update={update} />
     </Card>
   );
 }

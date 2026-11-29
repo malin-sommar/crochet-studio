@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Card, Page } from '../../components/Page';
+import { SideBadge } from '../../components/SideBadge';
 import { useWakeLock, wakeLockSupported } from '../../lib/useWakeLock';
 import { tabHref } from '../../router';
 import { clearProgress, goToRow, markDoneAndNext, previousRow, setRowDone } from '../edit';
 import { colorLabel, type ChartContent } from '../model';
 import { rowColor } from '../mosaic';
-import { isRightToLeft, rowColors, tapestryRuns } from '../rows';
+import { isRightSide, isRightToLeft, rowColors, tapestryRuns } from '../rows';
 import { readKeepAwake, writeKeepAwake, type ChartView } from '../view';
 import { ChartCanvas } from './ChartCanvas';
-import { ZoomSlider } from './ChartEditor';
+import { RightSideFirst, ZoomSlider } from './ChartEditor';
 import { ModeSwitch, type ReadySession, type SetView } from './ChartScreen';
 import { Dot, RowChips, rowSummary } from './Chips';
 import { HowTo } from './HowTo';
@@ -31,7 +32,7 @@ function RowDirection({ chart, n }: { chart: ChartContent; n: number }) {
   const blocks = tapestryRuns(chart, n).length;
   return (
     <p className="dir">
-      {isRightToLeft(n) ? 'Right → left on the chart' : 'Left → right on the chart'} · {blocks}{' '}
+      {isRightToLeft(n, chart.rsFirst) ? 'Right → left on the chart' : 'Left → right on the chart'} · {blocks}{' '}
       {blocks === 1 ? 'block' : 'blocks'}
       {chart.pal.length > 2 && (
         <>
@@ -60,6 +61,8 @@ export function CrochetView({ s, view, setView }: { s: ReadySession; view: Chart
         <div className="rownum" aria-live="polite">
           Row {n} <span className="muted">of {chart.h}</span>
         </div>
+        {/* Overlay mosaic is always worked from the front */}
+        <SideBadge rightSide={chart.tech === 'mosaic' || isRightSide(n, chart.rsFirst)} />
         <RowDirection chart={chart} n={n} />
         <RowChips chart={chart} n={n} />
         <p className="progress muted">
@@ -74,9 +77,9 @@ export function CrochetView({ s, view, setView }: { s: ReadySession; view: Chart
           mode="crochet"
           focusRow={n}
           onRowTap={(row) => update((c) => goToRow(c, row))}
-          label={`Chart with row ${n} outlined`}
+          label={`Chart with row ${n} marked`}
         />
-        <ZoomSlider zoom={view.zoom} onChange={(zoom) => setView({ zoom })} />
+        <ZoomSlider zoom={view.zoom} onChange={(zoom) => setView({ zoom })} chartWidth={chart.w} />
         <p className="hint">Tap a row in the chart to jump to it.</p>
       </section>
 
@@ -94,6 +97,11 @@ export function CrochetView({ s, view, setView }: { s: ReadySession; view: Chart
                 />
                 <button type="button" className="rowbtn" onClick={() => update((c) => goToRow(c, r))}>
                   <span className="n">Row {r}</span>
+                  {chart.tech !== 'mosaic' && (
+                    <span className="side-tag" title={isRightSide(r, chart.rsFirst) ? 'Right side facing' : 'Wrong side facing'}>
+                      {isRightSide(r, chart.rsFirst) ? 'RS' : 'WS'}
+                    </span>
+                  )}
                   <span className="t">
                     {chart.tech === 'mosaic' && <Dot hex={chart.pal[rowColor(chart, r)]!.hex} />}
                     {rowSummary(chart, r)}
@@ -113,6 +121,7 @@ export function CrochetView({ s, view, setView }: { s: ReadySession; view: Chart
       </section>
 
       <Card title="While you crochet" id="while">
+        <RightSideFirst chart={chart} update={update} />
         {wakeLockSupported() && (
           <label className="check">
             <input

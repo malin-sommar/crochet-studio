@@ -17,7 +17,7 @@ import {
   setRowDone,
 } from '../../src/charts/edit';
 import { EXAMPLE_HEART, blankChart, type ChartContent } from '../../src/charts/model';
-import { isRightToLeft, rowColors, tapestryRuns } from '../../src/charts/rows';
+import { isRightSide, isRightToLeft, rowColors, tapestryRuns } from '../../src/charts/rows';
 
 const small: ChartContent = {
   ...blankChart(4, 3),
@@ -134,6 +134,22 @@ describe('tapestry rows', () => {
       const total = tapestryRuns(EXAMPLE_HEART, n).reduce((s, [, k]) => s + k, 0);
       expect(total).toBe(EXAMPLE_HEART.w);
     }
+  });
+
+  test('right-side rows read right to left, wrong-side rows left to right', () => {
+    expect([1, 2, 3].map((n) => isRightSide(n))).toEqual([true, false, true]);
+    expect([1, 2, 3].map((n) => isRightSide(n, false))).toEqual([false, true, false]);
+    expect(isRightToLeft(1, false)).toBe(false);
+    // row 1 on the wrong side is read left to right: the same squares, in the other order
+    const wsFirst = { ...small, rsFirst: false };
+    expect(tapestryRuns(wsFirst, 1)).toEqual([
+      [0, 3],
+      [2, 1],
+    ]);
+    expect(tapestryRuns(wsFirst, 2)).toEqual([
+      [0, 2],
+      [1, 2],
+    ]);
   });
 
   test('lists the colors a row needs', () => {

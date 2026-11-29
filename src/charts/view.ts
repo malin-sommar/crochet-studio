@@ -49,9 +49,9 @@ export function clampZoom(z: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(Number(z)) || 22));
 }
 
-/** A zoom that fits the chart's width into the space available. */
+/** A zoom that fits the chart's width (plus its row-number margin) into the space available. */
 export function fitZoom(chartWidth: number, availablePx: number): number {
-  return clampZoom(Math.floor((availablePx - 30) / chartWidth));
+  return clampZoom(Math.floor((availablePx - 56) / chartWidth));
 }
 
 export function readKeepAwake(): boolean {

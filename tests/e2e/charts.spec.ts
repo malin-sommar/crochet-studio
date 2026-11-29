@@ -59,6 +59,56 @@ test('crochet mode moves row by row and remembers where you are', async ({ page 
   await expect(page.getByText('Row 3 · 2 of 13 rows done')).toBeVisible();
 });
 
+test('crochet mode says which side is facing, and row 1 can be the wrong side', async ({ page }) => {
+  await openExample(page);
+  await page.getByRole('navigation', { name: 'Mode' }).getByRole('link', { name: 'Crochet' }).click();
+  const side = page.getByTestId('side');
+  await expect(side).toHaveText('Right side facing');
+  await expect(page.getByText('Right → left on the chart')).toBeVisible();
+  await page.getByRole('button', { name: 'Done, next row →' }).click();
+  await expect(side).toHaveText('Wrong side facing');
+  await expect(page.getByText('Left → right on the chart')).toBeVisible();
+
+  // Row 1 on the wrong side: every row's side and direction flip
+  await page.getByRole('checkbox', { name: 'Row 1 is worked with the right side facing' }).uncheck();
+  await expect(side).toHaveText('Right side facing');
+  await expect(page.getByText('Right → left on the chart')).toBeVisible();
+  await expect(page.locator('.rowlist li').first().locator('.side-tag')).toHaveText('WS');
+});
+
+test('the current row is marked without covering its squares', async ({ page }) => {
+  await openExample(page);
+  await page.getByRole('navigation', { name: 'Mode' }).getByRole('link', { name: 'Crochet' }).click();
+  await expect(page.locator('.rownum')).toHaveText('Row 1 of 13');
+  // The heart's bottom row is all cream: every pixel across the middle of the row must be cream
+  const colors = await page.locator('.gridbox canvas').evaluate((cv: HTMLCanvasElement) => {
+    const ctx = cv.getContext('2d')!;
+    const scale = cv.width / cv.getBoundingClientRect().width;
+    const cs = (cv.getBoundingClientRect().width - 32) / 15;
+    const y = Math.round((12 + 0.5) * cs * scale);
+    const out = new Set<string>();
+    for (let col = 0; col < 15; col++) {
+      const d = ctx.getImageData(Math.round((col + 0.5) * cs * scale), y, 1, 1).data;
+      out.add([d[0], d[1], d[2]].join(','));
+    }
+    return [...out];
+  });
+  expect(colors).toEqual(['243,234,216']);
+});
+
+test('on a computer, crochet mode uses the whole width and Fit width fills it', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'phone', 'computer layout');
+  await openExample(page);
+  await page.getByRole('navigation', { name: 'Mode' }).getByRole('link', { name: 'Crochet' }).click();
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeHidden();
+  const box = page.locator('.gridbox');
+  expect((await box.boundingBox())!.width).toBeGreaterThan(1000);
+  await page.getByRole('button', { name: 'Fit width' }).click();
+  const canvas = (await page.locator('.gridbox canvas').boundingBox())!;
+  expect(canvas.width).toBeGreaterThan(500);
+  expect(canvas.width).toBeLessThanOrEqual((await box.boundingBox())!.width);
+});
+
 test('a project file from the Tapestry Chart Tracker opens unchanged', async ({ page }) => {
   await page.goto('/#/charts');
   await page.getByTestId('open-project-file').setInputFiles(fixture('heart-project.json'));

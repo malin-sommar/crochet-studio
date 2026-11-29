@@ -12,13 +12,19 @@ export function chartRow(c: ChartContent, n: number): string {
   return c.cells[c.h - n] ?? '';
 }
 
-export function isRightToLeft(n: number): boolean {
-  return n % 2 === 1;
+/** Whether row n is worked with the right side facing (row 1 is, unless the chart says otherwise). */
+export function isRightSide(n: number, rsFirst = true): boolean {
+  return (n % 2 === 1) === rsFirst;
+}
+
+/** The chart shows the right side: right-side rows are read right to left, wrong-side rows left to right. */
+export function isRightToLeft(n: number, rsFirst = true): boolean {
+  return isRightSide(n, rsFirst);
 }
 
 export function tapestryRuns(c: ChartContent, n: number): ColorRun[] {
   let s = chartRow(c, n);
-  if (isRightToLeft(n)) s = [...s].reverse().join('');
+  if (isRightToLeft(n, c.rsFirst)) s = [...s].reverse().join('');
   const out: ColorRun[] = [];
   let color = s[0];
   let k = 0;

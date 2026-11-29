@@ -50,9 +50,20 @@
   font-weight: 600;
 }
 
-.zoom input {
+.zoom {
+  flex-wrap: wrap;
+}
+
+.zoom-label {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+}
+
+.zoom-label input {
   flex: 1;
-  max-width: 320px;
   accent-color: var(--accent);
 }
 
@@ -69,7 +80,13 @@
 }
 
 .gridbox-crochet {
-  max-height: 45vh;
+  max-height: 55vh;
+}
+
+@media (min-width: 768px) {
+  .gridbox-crochet {
+    max-height: 72vh;
+  }
 }
 
 .gridbox canvas {
@@ -394,20 +411,68 @@
   white-space: nowrap;
 }
 
-/* Crochet mode on a phone: no tab bar, so the big buttons sit at the bottom edge. */
-@media (max-width: 767px) {
-  .app.focus .tabnav {
-    display: none;
-  }
+/*
+ * Crochet mode (charts and designs) gets the whole screen for the work: no tab bar on a phone and
+ * no side bar on a computer (the "← Charts" link and Edit/Crochet switch are still there), and on
+ * a wide screen the page can be much wider than other pages.
+ */
+.app.focus .tabnav {
+  display: none;
+}
 
+@media (max-width: 767px) {
   .app.focus .content {
     padding-bottom: 0;
   }
 }
 
 @media (min-width: 768px) {
+  .app.focus {
+    display: block;
+  }
+
+  .app.focus .content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 32px 0;
+  }
+
   .crochet-bar {
     margin: 0;
     border-radius: 14px 14px 0 0;
   }
+}
+
+/* Which side of the work is facing you, readable at arm's length. */
+.side {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.side.rs {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.side.ws {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.side-tag {
+  flex: none;
+  min-width: 2.2em;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.zoom .btn {
+  min-height: 40px;
 }

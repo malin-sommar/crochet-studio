@@ -204,6 +204,13 @@ Source: `../tapestry-tracker/` (`tracker.html`, plus its README.md and CLAUDE.md
 - "Update now" saves pending changes first and reloads by itself if the normal hand-over doesn't (fixed after Phase 2 went live).
 - Phase 4: the stitch library's blo-flo entry isn't a separate designer stitch. In the designer, back or front loop is a choice on any plain stitch.
 - Phase 4: V-stitch needs at least 8 stitches (two V's), so no row repeat is ever worked 0 times.
+- After Phase 4 (2026-11-29), the GitHub Pages deploy stopped finding the uploaded site. The workflow's actions were updated to configure-pages v6, upload-pages-artifact v5, deploy-pages v5, and checkout, setup-node and upload-artifact v7, and the deploy job got `actions: read`.
+- Chart crochet mode, after feedback (2026-11-29):
+  - **Marking the current row:** nothing is drawn over its squares any more. Other rows are faded (done rows more), thin blue lines sit just outside the row, and a blue tab with the row number sits in the margin.
+  - **Screen space:** crochet mode (charts and designs) hides the side bar on a computer too, the page can be up to 1400 px wide, and the chart box is up to 72% of the screen height (55% on a phone). A "Fit width" button sits next to the zoom.
+  - **Right or wrong side:** a big "Right side facing" / "Wrong side facing" label on every row (designs too), and RS/WS tags in the row list.
+  - **New chart field `rsFirst`** (row 1 is the right side, default true): right-side rows are read right to left, wrong-side rows left to right. Mosaic is always the front.
+  - **Old data:** records and tracker files without the field read as true, and it's written into project files. No database or backup format change, since it's an added field with a default; a test checks that an old record reads unchanged.
 
 ## Working agreements for Claude
 - Read this file and `../tapestry-tracker/CLAUDE.md` before changing anything.

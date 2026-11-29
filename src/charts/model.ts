@@ -30,6 +30,12 @@ export interface ChartContent {
   rev: boolean;
   /** Mosaic only: palette index (0 or 1) of row 1's color. */
   mfirst: 0 | 1;
+  /**
+   * Tapestry: row 1 is worked with the right side facing. The chart shows the right side, so
+   * right-side rows are read right to left and wrong-side rows left to right. Charts saved before
+   * this existed (and tracker files) don't have it, which means true.
+   */
+  rsFirst: boolean;
   /** The row being crocheted, 1 = bottom row. */
   cur: number;
   /** Rows marked done. */
@@ -84,6 +90,7 @@ export const EXAMPLE_HEART: ChartContent = {
   tech: 'tapestry',
   rev: false,
   mfirst: 0,
+  rsFirst: true,
   cur: 1,
   done: [],
 };
@@ -107,6 +114,7 @@ export function blankChart(w: number, h: number, pal: readonly PaletteColor[] = 
     tech: 'tapestry',
     rev: false,
     mfirst: 0,
+    rsFirst: true,
     cur: 1,
     done: [],
   };
@@ -181,6 +189,7 @@ export function chartFromProject(p: unknown, fallbackName = 'Untitled'): ChartCo
     tech: o.tech === 'mosaic' ? 'mosaic' : 'tapestry',
     rev: !!o.rev,
     mfirst: o.mfirst === 1 ? 1 : 0,
+    rsFirst: o.rsFirst !== false,
     cur: Math.min(Math.max(1, Math.trunc(Number(o.cur)) || 1), h),
     done,
   };
@@ -235,6 +244,7 @@ export function projectFileText(c: ChartContent, updatedAt: number = Date.now())
     tech: c.tech,
     rev: c.rev,
     mfirst: c.mfirst,
+    rsFirst: c.rsFirst,
     updated: updatedAt,
   };
   return JSON.stringify({ app: TRACKER_APP, version: TRACKER_VERSION, project }, null, 1);

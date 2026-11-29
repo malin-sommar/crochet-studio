@@ -14,7 +14,8 @@ export interface DrawOptions {
 
 /** Width of the margin on the right, where row numbers go. */
 export function marginRight(c: ChartContent, cs: number): number {
-  return Math.max(22, cs) + (c.tech === 'mosaic' ? 6 : 0);
+  // wide enough for the current row's tab with a 3-digit row number
+  return Math.max(32, cs) + (c.tech === 'mosaic' ? 6 : 0);
 }
 
 export function chartPixelSize(c: ChartContent, cs: number): { width: number; height: number } {
@@ -49,22 +50,28 @@ export function drawChart(ctx: CanvasRenderingContext2D, c: ChartContent, o: Dra
     }
   }
 
-  // Done rows are faded in crochet mode
-  if (o.mode === 'crochet' && c.done.length) {
+  // Crochet mode: the row you're on stays at full strength and every other row is faded (done
+  // rows a little more), so the row stands out without anything drawn over its squares.
+  if (o.mode === 'crochet') {
+    const done = new Set(c.done);
     ctx.save();
-    ctx.globalAlpha = 0.55;
     ctx.fillStyle = o.bg;
-    for (const n of c.done) ctx.fillRect(0, (c.h - n) * cs, c.w * cs, cs);
+    for (let n = 1; n <= c.h; n++) {
+      if (n === c.cur) continue;
+      ctx.globalAlpha = done.has(n) ? 0.6 : 0.3;
+      ctx.fillRect(0, (c.h - n) * cs, c.w * cs, cs);
+    }
     ctx.restore();
   }
 
-  // Row numbers: row 1 and every 5th
+  // Row numbers: row 1 and every 5th (the current row gets its own marker below)
   if (cs >= 10) {
     ctx.fillStyle = o.ink;
     ctx.font = `${Math.min(11, cs * 0.6)}px ui-monospace, monospace`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     for (let n = 1; n <= c.h; n++) {
+      if (o.mode === 'crochet' && n === c.cur) continue;
       if (n === 1 || n % 5 === 0) ctx.fillText(String(n), c.w * cs + (mosaic ? 8 : 4), (c.h - n) * cs + cs / 2);
     }
   }
@@ -124,19 +131,40 @@ export function drawChart(ctx: CanvasRenderingContext2D, c: ChartContent, o: Dra
     }
   }
 
-  // The current row in crochet mode
+  // The current row in crochet mode: a blue tab with its number in the margin, pointing at the
+  // row. Nothing is drawn over the row's own squares.
   if (o.mode === 'crochet') {
     const y = (c.h - c.cur) * cs;
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#1b8fd6';
-    ctx.strokeRect(1.5, y + 1.5, c.w * cs - 3, cs - 3);
-    if (cs >= 10) {
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = '#fff';
-      ctx.strokeRect(3.5, y + 3.5, c.w * cs - 7, cs - 7);
-    }
+    const mid = y + cs / 2;
+    const left = c.w * cs + (mosaic ? 6 : 0);
+    const tabW = marginRight(c, cs) - (mosaic ? 6 : 0) - 2;
+    const tabH = Math.max(cs, 16);
+    const x = left + 4;
+    ctx.fillStyle = CURRENT_ROW_BLUE;
+    // Thin lines just outside the row (on the neighbouring rows), so it shows on any chart colors.
+    const t = Math.max(1.5, Math.min(3, cs * 0.2));
+    if (c.cur < c.h) ctx.fillRect(0, y - t, c.w * cs, t);
+    if (c.cur > 1) ctx.fillRect(0, y + cs, c.w * cs, t);
+    ctx.beginPath();
+    ctx.moveTo(c.w * cs + 1, mid);
+    ctx.lineTo(x + 1, mid - Math.min(5, tabH / 2));
+    ctx.lineTo(x + 1, mid + Math.min(5, tabH / 2));
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(x, mid - tabH / 2, tabW - 4, tabH, 4);
+    else ctx.rect(x, mid - tabH / 2, tabW - 4, tabH);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `bold ${Math.min(13, Math.max(9, tabH * 0.6))}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(c.cur), x + (tabW - 4) / 2, mid + 0.5);
+    ctx.textAlign = 'left';
   }
 }
+
+export const CURRENT_ROW_BLUE = '#1b8fd6';
 
 /** Draws the chart one pixel per square, for small previews. */
 export function drawThumbnail(ctx: CanvasRenderingContext2D, c: ChartContent): void {

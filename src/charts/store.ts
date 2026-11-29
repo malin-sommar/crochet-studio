@@ -5,7 +5,7 @@ import { tryChartFromProject, type ChartContent } from './model';
 /** A chart as saved in the `charts` store. */
 export type ChartRecord = BaseRecord & ChartContent;
 
-const CONTENT_KEYS = ['name', 'w', 'h', 'cells', 'pal', 'tech', 'rev', 'mfirst', 'cur', 'done'] as const;
+const CONTENT_KEYS = ['name', 'w', 'h', 'cells', 'pal', 'tech', 'rev', 'mfirst', 'rsFirst', 'cur', 'done'] as const;
 
 function contentOf(c: ChartContent): ChartContent {
   const out = {} as Record<string, unknown>;

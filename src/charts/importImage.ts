@@ -393,6 +393,7 @@ export function chartFromImport(name: string, cols: number, rows: number, q: Qua
     tech: 'tapestry',
     rev: false,
     mfirst: 0,
+    rsFirst: true,
     cur: 1,
     done: [],
   };

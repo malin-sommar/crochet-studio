@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ModeSwitch } from '../../components/ModeSwitch';
 import { Card, Page } from '../../components/Page';
+import { SideBadge } from '../../components/SideBadge';
 import { Dot } from '../../charts/ui/Chips';
 import { readKeepAwake, writeKeepAwake } from '../../charts/view';
 import { useWakeLock, wakeLockSupported } from '../../lib/useWakeLock';
@@ -57,14 +58,14 @@ export function DesignCrochet({ s }: { s: ReadyDesign }) {
         <div className="rownum" aria-live="polite">
           Row {n} <span className="muted">of {total}</span>
         </div>
+        <SideBadge rightSide={row.side === 'RS'} />
         <p className="dir">
           <span className="rowtag">
             <Dot hex={d.colors[row.color]?.hex ?? '#888888'} />
             {colorName(d, row.color)}
           </span>{' '}
           · {stitchLabel(row.stitch, terms)}
-          {row.loop !== 'both' ? ` · ${LOOP_LABELS[row.loop].toLowerCase()}` : ''} ·{' '}
-          {row.side === 'RS' ? 'right side facing' : 'wrong side facing'}
+          {row.loop !== 'both' ? ` · ${LOOP_LABELS[row.loop].toLowerCase()}` : ''}
         </p>
         {n === 1 && plan.chain && (
           <p className="instr">

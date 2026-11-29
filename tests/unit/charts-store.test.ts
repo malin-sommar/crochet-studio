@@ -13,7 +13,7 @@ test('a new chart is saved with its content and the shared record fields', async
   expect(c).toMatchObject({ ...EXAMPLE_HEART, id: expect.any(String) });
   expect(await loadChart(c.id)).toEqual(c);
   expect(Object.keys((await db.charts.get(c.id))!).sort()).toEqual(
-    ['cells', 'createdAt', 'cur', 'done', 'h', 'id', 'mfirst', 'name', 'pal', 'rev', 'tech', 'updatedAt', 'w'].sort(),
+    ['cells', 'createdAt', 'cur', 'done', 'h', 'id', 'mfirst', 'name', 'pal', 'rev', 'rsFirst', 'tech', 'updatedAt', 'w'].sort(),
   );
 });
 
@@ -39,6 +39,31 @@ test('a deleted chart goes to the Trash', async () => {
   expect(await loadChart(c.id)).toBeNull();
   expect(await listCharts()).toEqual([]);
   expect(await listTrash()).toEqual([expect.objectContaining({ id: c.id, name: 'Example heart', store: 'charts' })]);
+});
+
+test('a chart saved before "row 1 side" existed reads as right side first, with nothing else changed', async () => {
+  const old = {
+    id: 'old',
+    createdAt: 1,
+    updatedAt: 2,
+    name: 'Saved in Phase 2',
+    w: 3,
+    h: 2,
+    cells: ['010', '101'],
+    pal: [
+      { name: 'A', hex: '#ffffff' },
+      { name: 'B', hex: '#000000' },
+    ],
+    tech: 'tapestry',
+    rev: false,
+    mfirst: 0,
+    cur: 2,
+    done: [1],
+  };
+  await db.charts.put(old);
+  expect(await loadChart('old')).toEqual({ ...old, rsFirst: true });
+  // reading it doesn't write anything back
+  expect(await db.charts.get('old')).toEqual(old);
 });
 
 test('a damaged record is hidden but kept, not deleted', async () => {

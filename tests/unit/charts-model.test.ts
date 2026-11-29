@@ -37,6 +37,13 @@ describe('opening project files from the Tapestry Chart Tracker', () => {
     expect(c.pal[1]!.hex).toBe('#888888'); // an unreadable shade becomes grey
   });
 
+  test('tracker files have row 1 on the right side; a chart that says otherwise keeps it', () => {
+    expect(readProjectFile(fixture('heart-project.json')).rsFirst).toBe(true);
+    const ws = chartFromProject({ cells: ['01', '10'], pal: [{}, {}], rsFirst: false });
+    expect(ws.rsFirst).toBe(false);
+    expect(readProjectFile(projectFileText(ws)).rsFirst).toBe(false);
+  });
+
   test('the very first tracker versions saved the palette as a preset name', () => {
     const c = chartFromProject({ cells: ['01', '10'], pal: 'y-green' });
     expect(c.pal).toEqual([
@@ -77,7 +84,7 @@ describe('saving project files', () => {
     const data = JSON.parse(text);
     expect(data).toMatchObject({ app: 'tapestry-chart-tracker', version: 2 });
     expect(Object.keys(data.project).sort()).toEqual(
-      ['active', 'cells', 'cur', 'done', 'example', 'h', 'mfirst', 'name', 'pal', 'rev', 'tech', 'updated', 'w'].sort(),
+      ['active', 'cells', 'cur', 'done', 'example', 'h', 'mfirst', 'name', 'pal', 'rev', 'rsFirst', 'tech', 'updated', 'w'].sort(),
     );
     expect(data.project.updated).toBe(1234);
   });

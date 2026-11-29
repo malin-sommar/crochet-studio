@@ -1,7 +1,7 @@
 import { LETTERS, colorLabel, hexToRgb, type ChartContent } from './model';
 import { mosaicRuns } from './mosaic';
 import { colorCounts } from './edit';
-import { isRightToLeft, tapestryRuns } from './rows';
+import { isRightSide, isRightToLeft, tapestryRuns } from './rows';
 
 /**
  * The chart as a PDF: the chart with a legend on page 1, then every row written out.
@@ -135,7 +135,8 @@ export async function buildChartPdf(c: ChartContent): Promise<Uint8Array> {
       ? 'Overlay mosaic. Row 1 is the bottom row. Every row: front facing you, right to left, cut yarn at the end. ' +
           'sc = back loop sc; X = dc in front loop 2 rows below' +
           (c.rev ? '; A = anchored dc.' : '.')
-      : 'Row 1 is the bottom row. Odd rows are worked right to left, even rows left to right.',
+      : `Row 1 is the bottom row, worked with the ${c.rsFirst ? 'right' : 'wrong'} side facing. ` +
+          'Right-side rows are read right to left on the chart, wrong-side rows left to right.',
     M,
     y0 - 12,
     8,
@@ -164,7 +165,7 @@ export async function buildChartPdf(c: ChartContent): Promise<Uint8Array> {
     }
   };
   for (let n = 1; n <= c.h; n++) {
-    const where = mosaic ? colorLabel(c, n % 2 === 1 ? c.mfirst : 1 - c.mfirst) : isRightToLeft(n) ? 'R to L' : 'L to R';
+    const where = mosaic ? colorLabel(c, n % 2 === 1 ? c.mfirst : 1 - c.mfirst) : `${isRightSide(n, c.rsFirst) ? 'RS' : 'WS'}, ${isRightToLeft(n, c.rsFirst) ? 'R to L' : 'L to R'}`;
     const head = `Row ${n} (${where})${done.has(n) ? ' - done' : ''}: `;
     const parts = rowParts(c, n);
     const lines: string[] = [];
